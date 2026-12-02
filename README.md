@@ -9,15 +9,12 @@ Authenticated users can submit PGNs directly, receive move-by-move analysis, and
 ## Platforms
 
 - Web: React + TypeScript
-- Android: React Native + Kotlin
-- iOS: React Native + Swift
 
 ## Technology Stack
 
 | Component       | Technology                      |
 | --------------- | ------------------------------- |
 | Web             | React, TypeScript, Tailwind CSS |
-| Mobile          | React Native, Expo, TypeScript  |
 | Backend         | Node.js, Express.js, TypeScript |
 | Database        | PostgreSQL                      |
 | ORM             | Prisma                          |
@@ -30,7 +27,6 @@ Authenticated users can submit PGNs directly, receive move-by-move analysis, and
 ```text
 apps/
   web/                 # Web application
-  mobile/              # React Native application
   api/                 # Backend API
 
 packages/
@@ -85,12 +81,10 @@ TypeScript chess rules and PGN library (BSD-2-Clause). The board UI is rendered 
 ## Platforms Supported
 
 - Web
-- iOS
-- Android
 
 ## License
 
-Copyright (c) 2026 Obichukwu Awanye and Mustapha Abba. All rights reserved.
+Copyright © 2026 Obichukwu Awanye and Mustapha Abba. All rights reserved.
 
 This source code and all related files are confidential and proprietary.
 
