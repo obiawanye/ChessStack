@@ -2,15 +2,16 @@ import { Chess } from 'chess.js';
 import { useEffect, useRef, useState } from 'react';
 
 interface PgnInputProps {
-  onAccept?: (pgn: string) => void;
+  onReview: (pgn: string) => Promise<void>;
 }
 
-export default function PgnInput({ onAccept }: PgnInputProps) {
+export default function PgnInput({ onReview }: PgnInputProps) {
   const [pgn, setPgn] = useState('');
   const [acceptedPgn, setAcceptedPgn] = useState('');
   const [status, setStatus] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [isPasting, setIsPasting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pasteRequest = useRef(0);
 
@@ -29,6 +30,7 @@ export default function PgnInput({ onAccept }: PgnInputProps) {
   };
 
   const denyPgn = () => {
+    if (isSubmitting) return;
     pasteRequest.current += 1;
     setIsPasting(false);
     setPgn(acceptedPgn);
@@ -36,9 +38,10 @@ export default function PgnInput({ onAccept }: PgnInputProps) {
     setIsOpen(false);
   };
 
-  const acceptPgn = () => {
+  const acceptPgn = async () => {
+    if (isPasting || isSubmitting) return;
     if (!pgn.trim()) {
-      setStatus('Add a PGN before accepting.');
+      setStatus('Add a PGN before analyzing.');
       return;
     }
 
@@ -54,11 +57,21 @@ export default function PgnInput({ onAccept }: PgnInputProps) {
       return;
     }
 
-    setAcceptedPgn(trimmedPgn);
-    setPgn(trimmedPgn);
-    setStatus('');
-    setIsOpen(false);
-    onAccept?.(trimmedPgn);
+    setIsSubmitting(true);
+    setStatus('Analyzing and saving your game…');
+    try {
+      await onReview(trimmedPgn);
+      setAcceptedPgn(trimmedPgn);
+      setPgn(trimmedPgn);
+      setStatus('');
+      setIsOpen(false);
+    } catch (error) {
+      setStatus(
+        error instanceof Error ? error.message : 'Unable to analyze this game. Please try again.',
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const pasteFromClipboard = async () => {
@@ -79,7 +92,7 @@ export default function PgnInput({ onAccept }: PgnInputProps) {
       }
 
       setPgn(clipboardText);
-      setStatus('PGN pasted. Review it before accepting.');
+      setStatus('PGN pasted. Analyze it when you are ready.');
     } catch (error) {
       if (requestId !== pasteRequest.current) return;
       console.warn('Unable to read PGN from the clipboard.', error);
@@ -113,7 +126,7 @@ export default function PgnInput({ onAccept }: PgnInputProps) {
           <div className="pgn-dialog-heading">
             <div>
               <h2 id="pgn-title">Review PGN</h2>
-              <p>Paste or edit a game, then choose whether to accept or cancel.</p>
+              <p>Paste or edit a game to save it and receive move-by-move Stockfish analysis.</p>
             </div>
             <span className="pgn-review-badge">Review</span>
           </div>
@@ -128,7 +141,7 @@ export default function PgnInput({ onAccept }: PgnInputProps) {
               setPgn(event.currentTarget.value);
               setStatus('');
             }}
-            disabled={isPasting}
+            disabled={isPasting || isSubmitting}
             placeholder={'[Event "Casual Game"]\n\n1. e4 e5 2. Nf3 Nc6'}
             rows={8}
             spellCheck={false}
@@ -142,20 +155,25 @@ export default function PgnInput({ onAccept }: PgnInputProps) {
                 type="button"
                 className="pgn-button pgn-neutral-button"
                 onClick={pasteFromClipboard}
-                disabled={isPasting}
+                disabled={isPasting || isSubmitting}
               >
                 {isPasting ? 'Pasting…' : 'Paste'}
               </button>
-              <button type="button" className="pgn-button pgn-deny-button" onClick={denyPgn}>
+              <button
+                type="button"
+                className="pgn-button pgn-deny-button"
+                onClick={denyPgn}
+                disabled={isSubmitting}
+              >
                 Cancel
               </button>
               <button
                 type="button"
                 className="pgn-button pgn-paste-button"
                 onClick={acceptPgn}
-                disabled={isPasting}
+                disabled={isPasting || isSubmitting}
               >
-                Accept PGN
+                {isSubmitting ? 'Analyzing…' : 'Analyze game'}
               </button>
             </div>
           </div>

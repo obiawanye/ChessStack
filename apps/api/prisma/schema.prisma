@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -8,49 +7,26 @@ datasource db {
   provider = "postgresql"
 }
 
-enum AccountProvider {
-  LICHESS
-  CHESS_COM
-}
-
 model User {
-  id           String   @id @default(cuid())
-  email        String?  @unique
-  username     String?  @unique
-  passwordHash String?
-  displayName  String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String?
+  googleId        String?   @unique
+  displayName     String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
-  accounts    ConnectedAccount[]
   games       Game[]
   settings    UserSettings?
   oauthStates OAuthState[]
 }
 
-model ConnectedAccount {
-  id             String          @id @default(cuid())
-  provider       AccountProvider
-  providerUserId String
-  username       String
-  userId         String
-  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-
-  @@unique([provider, providerUserId])
-  @@unique([userId, provider])
-  @@index([userId])
-}
-
 model UserSettings {
-  userId         String   @id
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  theme          String   @default("system")
-  accent         String   @default("indigo")
-  gamesPerSync   Int      @default(20)
-  ratedGamesOnly Boolean  @default(false)
-  updatedAt      DateTime @updatedAt
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme     String   @default("system")
+  accent    String   @default("indigo")
+  updatedAt DateTime @updatedAt
 }
 
 model OAuthState {
@@ -65,22 +41,18 @@ model OAuthState {
 }
 
 model Game {
-  id             String          @id @default(cuid())
-  provider       AccountProvider?
-  providerGameId String?
-  userId         String?
-  white          String?
-  black          String?
-  result         String?
-  playedAt       DateTime?
-  gameUrl        String?
-  pgn            String          @db.Text
-  createdAt      DateTime        @default(now())
+  id        String    @id @default(cuid())
+  userId    String
+  pgn       String    @db.Text
+  white     String?
+  black     String?
+  result    String?
+  playedAt  DateTime?
+  createdAt DateTime  @default(now())
 
-  user     User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   analyses Analysis[]
 
-  @@unique([userId, provider, providerGameId])
   @@index([userId, playedAt])
 }
 

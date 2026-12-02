@@ -28,7 +28,7 @@ export interface BestMove {
 
 export interface PositionAnalysis {
   fen: string;
-  bestMove: BestMove;
+  bestMove: BestMove | null;
   evaluation?: EngineEvaluation;
   lines: EngineInfo[];
   depth: number;

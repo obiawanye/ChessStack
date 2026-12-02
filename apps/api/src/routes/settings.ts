@@ -5,12 +5,12 @@ import { db } from '../db';
 
 const router = Router();
 
-const settingsSchema = z.object({
-  theme: z.enum(['light', 'dark', 'system']),
-  accent: z.enum(['indigo', 'emerald', 'violet', 'rose', 'amber']),
-  gamesPerSync: z.number().int().min(10).max(100),
-  ratedGamesOnly: z.boolean(),
-});
+const settingsSchema = z
+  .object({
+    theme: z.enum(['light', 'dark', 'system']),
+    accent: z.enum(['indigo', 'emerald', 'violet', 'rose', 'amber']),
+  })
+  .strict();
 
 router.get('/', requireAuth, async (_request, response) => {
   const settings = await db.userSettings.upsert({
@@ -24,8 +24,7 @@ router.get('/', requireAuth, async (_request, response) => {
 router.put('/', requireAuth, async (request, response) => {
   const parsed = settingsSchema.safeParse(request.body);
   if (!parsed.success) {
-    response.status(400).json({ error: 'Settings contain an unsupported value.' });
-    return;
+    throw parsed.error;
   }
   const settings = await db.userSettings.upsert({
     where: { userId: response.locals.userId },

@@ -72,8 +72,7 @@ button:focus-visible {
 }
 
 .app-shell {
-  width: min(1120px, calc(100% - 48px));
-  margin: 0 auto;
+  width: 100%;
 }
 
 .app-header {
@@ -82,7 +81,13 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
+  padding-inline: max(24px, calc((100% - 1120px) / 2));
   border-bottom: 1px solid var(--border);
+}
+
+.app-content {
+  width: min(1120px, calc(100% - 48px));
+  margin-inline: auto;
 }
 
 .nav-menu {
@@ -110,9 +115,12 @@ button:focus-visible {
 }
 
 .nav-menu-chevron {
+  display: inline-flex;
+  width: 14px;
+  height: 14px;
+  align-items: center;
+  justify-content: center;
   color: var(--muted);
-  font-size: 15px;
-  line-height: 1;
 }
 
 .nav-menu-panel {
@@ -243,58 +251,16 @@ button:focus-visible {
   letter-spacing: -0.035em;
 }
 
-.account-signin {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(230px, 1.2fr);
-  gap: 24px;
-  padding-top: 20px;
-}
-
-.account-provider-actions {
-  display: grid;
-  align-content: start;
-  gap: 10px;
-}
-
-.account-provider-actions p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.account-provider-button {
-  display: grid;
-  min-height: 42px;
-  place-items: center;
-  padding: 8px 14px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface);
-  color: var(--foreground);
-  font-size: 13px;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.account-provider-button:hover {
-  border-color: var(--accent);
-}
-
-.lichess-button {
-  border-color: #77917f;
-  background: #77917f;
-  color: #fff;
-}
-
 .account-form {
   display: grid;
   gap: 11px;
 }
 
-.account-form label,
-.chess-com-link-form label,
-.game-settings > label {
+.account-form-single {
+  padding-top: 20px;
+}
+
+.account-form label {
   display: grid;
   gap: 6px;
   color: var(--foreground);
@@ -302,9 +268,7 @@ button:focus-visible {
   font-weight: 600;
 }
 
-.account-form input,
-.chess-com-link-form input,
-.game-settings select {
+.account-form input {
   width: 100%;
   min-height: 38px;
   padding: 8px 10px;
@@ -315,8 +279,7 @@ button:focus-visible {
   font: inherit;
 }
 
-.account-text-button,
-.account-link {
+.account-text-button {
   justify-self: start;
   padding: 0;
   border: 0;
@@ -333,87 +296,21 @@ button:focus-visible {
   opacity: 0.6;
 }
 
-.account-dashboard {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  padding-top: 20px;
-}
-
-.connected-accounts,
-.game-settings,
+.account-dashboard,
 .saved-games {
   display: grid;
   align-content: start;
   gap: 11px;
 }
 
-.connected-accounts h3,
-.game-settings h3,
 .saved-games h3 {
   margin: 0;
   font-size: 13px;
 }
 
-.connected-account-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
-}
-
-.connected-account-row > span:first-child {
-  display: grid;
-  gap: 3px;
-}
-
-.connected-account-detail {
+.account-secondary-text {
   color: var(--muted);
   font-size: 11px;
-}
-
-.connection-status {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.chess-com-link-form {
-  display: grid;
-  gap: 7px;
-  margin-top: 3px;
-}
-
-.chess-com-link-form > div {
-  display: flex;
-  gap: 8px;
-}
-
-.chess-com-link-form input {
-  min-width: 0;
-}
-
-.game-settings {
-  align-content: start;
-}
-
-.game-settings select {
-  cursor: pointer;
-}
-
-.game-settings .rated-only-setting {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 4px 0;
-}
-
-.rated-only-setting input {
-  width: 15px;
-  height: 15px;
-  accent-color: var(--accent);
 }
 
 .saved-games {
@@ -439,6 +336,16 @@ button:focus-visible {
 
 .saved-game-row:hover {
   border-color: var(--accent);
+}
+
+.saved-game-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.saved-game-entry .saved-game-row {
+  flex: 1;
 }
 
 .account-message {
@@ -546,6 +453,7 @@ button:focus-visible {
   width: min(100%, 640px);
   aspect-ratio: 1;
   grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
   overflow: hidden;
   border: 1px solid #252b2a;
   border-radius: 4px;
@@ -556,6 +464,7 @@ button:focus-visible {
   position: relative;
   display: grid;
   min-width: 0;
+  min-height: 0;
   place-items: center;
 }
 
@@ -660,6 +569,99 @@ button:focus-visible {
   max-height: min(55vh, 500px);
   overflow: auto;
   padding: 8px 12px;
+}
+
+.engine-analysis {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-top: 1px solid var(--border);
+}
+
+.engine-analysis-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.engine-analysis-heading h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.engine-analysis-heading > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.analysis-accuracy {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.analysis-accuracy > div {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+.analysis-accuracy span,
+.move-analysis dt {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.analysis-accuracy strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.move-analysis {
+  display: grid;
+  gap: 9px;
+  padding-top: 2px;
+}
+
+.analysis-move-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.move-analysis dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.move-analysis dl > div {
+  display: grid;
+  gap: 3px;
+}
+
+.move-analysis dd {
+  margin: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.analysis-variation,
+.analysis-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.analysis-variation {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .move-row {
@@ -783,6 +785,39 @@ button:focus-visible {
 
 .storage-error {
   color: #dc2626;
+}
+
+.auth-action-page {
+  display: grid;
+  width: min(520px, 100%);
+  gap: 18px;
+  margin: clamp(40px, 10vh, 100px) auto;
+  padding: clamp(20px, 5vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.auth-action-page > .eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.auth-action-page h1 {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 32px);
+  letter-spacing: -0.04em;
+}
+
+.auth-action-message {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .pgn-card {
@@ -1023,12 +1058,13 @@ button:focus-visible {
 }
 
 @media (max-width: 560px) {
-  .app-shell {
-    width: min(100% - 32px, 1120px);
-  }
-
   .app-header {
     min-height: 76px;
+    padding-inline: 16px;
+  }
+
+  .app-content {
+    width: min(1120px, calc(100% - 32px));
   }
 
   .page-content {
@@ -1038,12 +1074,6 @@ button:focus-visible {
 
   .home-tools {
     margin-top: 30px;
-  }
-
-  .account-signin,
-  .account-dashboard {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
   }
 
   .saved-games {

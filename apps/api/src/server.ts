@@ -1,8 +1,13 @@
-import 'dotenv/config';
-import app from './app';
+import dotenv from 'dotenv';
+import path from 'node:path';
 
-const PORT = Number(process.env.PORT) || 4000;
+dotenv.config({
+  path: path.resolve(__dirname, '../.env'),
+});
 
-app.listen(PORT, () => {
-  console.log(`ChessStack API running on port ${PORT}`);
+const appModule: typeof import('./app') = require('./app');
+const port = Number(process.env.PORT) || 4000;
+
+appModule.default.listen(port, () => {
+  console.log(`ChessStack API running on port ${port}`);
 });

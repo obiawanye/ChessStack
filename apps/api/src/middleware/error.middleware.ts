@@ -1,6 +1,6 @@
-
-import type { Request, Response, NextFunction } from "express";
-import { ZodError } from "zod";
+import type { Request, Response, NextFunction } from 'express';
+import { ZodError } from 'zod';
+import { ApiError } from '../errors';
 
 export function errorMiddleware(
   error: unknown,
@@ -14,10 +14,10 @@ export function errorMiddleware(
     res.status(400).json({
       success: false,
       error: {
-        code: "VALIDATION_ERROR",
-        message: "Request validation failed.",
+        code: 'VALIDATION_ERROR',
+        message: 'Request validation failed.',
         details: error.issues.map((issue) => ({
-          field: issue.path.join("."),
+          field: issue.path.join('.'),
           message: issue.message,
         })),
       },
@@ -25,27 +25,44 @@ export function errorMiddleware(
     return;
   }
 
-  if (error instanceof SyntaxError && "body" in error) {
-    res.status(400).json({
+  if (error instanceof ApiError) {
+    res.status(error.statusCode).json({
       success: false,
       error: {
-        code: "INVALID_JSON",
-        message: "The request body contains invalid JSON.",
+        code: error.code,
+        message: error.message,
       },
     });
     return;
   }
 
-  const message =
-    error instanceof Error
-      ? error.message
-      : "An unexpected error occurred.";
+  if (error instanceof SyntaxError && 'body' in error) {
+    res.status(400).json({
+      success: false,
+      error: {
+        code: 'INVALID_JSON',
+        message: 'The request body contains invalid JSON.',
+      },
+    });
+    return;
+  }
+
+  if (error && typeof error === 'object' && 'type' in error && error.type === 'entity.too.large') {
+    res.status(413).json({
+      success: false,
+      error: {
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'The request body is too large.',
+      },
+    });
+    return;
+  }
 
   res.status(500).json({
     success: false,
     error: {
-      code: "INTERNAL_SERVER_ERROR",
-      message,
+      code: 'INTERNAL_SERVER_ERROR',
+      message: 'An unexpected error occurred.',
     },
   });
 }

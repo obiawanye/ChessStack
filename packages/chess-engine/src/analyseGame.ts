@@ -167,6 +167,13 @@ export async function analyseGame(
 
     // Analyse every resulting position.
     for (const move of parsedGame.moves) {
+      const bestMove = previousPositionResult.bestMove?.move;
+      if (!bestMove) {
+        throw new Error(
+          `Stockfish did not return a legal best move before move ${move.san}.`,
+        );
+      }
+
       const positionResult = await engine.analysePosition(
         move.after,
         depth,
@@ -197,7 +204,7 @@ export async function analyseGame(
         from: move.from,
         to: move.to,
 
-        bestMove: previousPositionResult.bestMove.move,
+        bestMove,
         bestMoveEvaluation: previousEvaluation,
 
         beforeEvaluation: previousEvaluation,

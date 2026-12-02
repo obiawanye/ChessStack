@@ -156,16 +156,15 @@ export class StockfishEngine {
 
       const bestMoveLine = await bestMovePromise;
       const bestMove = parseBestMove(bestMoveLine);
-
-      if (!bestMove) {
-        throw new Error(
-          "Stockfish did not return a legal best move for this position.",
-        );
-      }
-
       const principalLine = lines
         .filter((line) => line.multipv === 1)
         .at(-1);
+
+      if (bestMove === undefined || (!bestMove && !principalLine?.evaluation)) {
+        throw new Error(
+          "Stockfish did not return a usable analysis for this position.",
+        );
+      }
 
       return {
         fen,
