@@ -81,7 +81,7 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding-inline: max(24px, calc((100% - 1120px) / 2));
+  padding-inline: 24px;
   border-bottom: 1px solid var(--border);
 }
 
