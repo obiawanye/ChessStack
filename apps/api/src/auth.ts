@@ -1,4 +1,3 @@
-import { createHash, randomBytes } from 'node:crypto';
 import type { RequestHandler, Response } from 'express';
 
 const sessionCookie = 'chessstack_session';
@@ -54,16 +53,22 @@ export function clearSessionCookie(response: Response) {
 export const requireAuth: RequestHandler = async (request, response, next) => {
   const token = sessionToken(request.headers.cookie);
   if (!token) {
-    response.status(401).json({ error: 'Sign in to continue.' });
+    response.status(401).json({
+      success: false,
+      error: { code: 'UNAUTHENTICATED', message: 'Sign in to continue.' },
+    });
     return;
   }
 
   const secret = jwtSecret();
   const { jwtVerify } = await import('jose');
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, secret, { algorithms: ['HS256'] });
     if (!payload.sub) {
-      response.status(401).json({ error: 'Your session is invalid. Sign in again.' });
+      response.status(401).json({
+        success: false,
+        error: { code: 'INVALID_SESSION', message: 'Your session is invalid. Sign in again.' },
+      });
       return;
     }
 
@@ -80,23 +85,12 @@ export const requireAuth: RequestHandler = async (request, response, next) => {
         'JWSSignatureVerificationFailed',
       ].includes(error.name)
     ) {
-      response.status(401).json({ error: 'Your session has expired. Sign in again.' });
+      response.status(401).json({
+        success: false,
+        error: { code: 'INVALID_SESSION', message: 'Your session has expired. Sign in again.' },
+      });
       return;
     }
     next(error);
   }
 };
-
-export const optionalAuth: RequestHandler = (request, response, next) => {
-  if (!sessionToken(request.headers.cookie)) {
-    next();
-    return;
-  }
-  return requireAuth(request, response, next);
-};
-
-export function createOAuthCredentials() {
-  const verifier = randomBytes(32).toString('base64url');
-  const challenge = createHash('sha256').update(verifier).digest('base64url');
-  return { verifier, challenge, state: randomBytes(32).toString('base64url') };
-}

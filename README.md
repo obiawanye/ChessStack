@@ -4,7 +4,7 @@
 
 ChessStack is a cross-platform chess game analysis application that helps players understand their games through detailed Stockfish-powered analysis.
 
-Users can upload completed chess games in PGN format from platforms such as Chess.com and Lichess and receive an analysis of their moves, mistakes, blunders, missed opportunities and overall performance.
+Authenticated users can submit PGNs directly, receive move-by-move analysis, and save games to revisit later.
 
 ## Platforms
 
@@ -23,7 +23,7 @@ Users can upload completed chess games in PGN format from platforms such as Ches
 | ORM             | Prisma                          |
 | Chess Engine    | Stockfish                       |
 | Chess Logic     | chess.js                        |
-| Package Manager | pnpm                            |
+| Package Manager | npm workspaces                  |
 
 ## Repository Structure
 
@@ -45,7 +45,7 @@ docs/                  # Project documentation
 ### Prerequisites
 
 - Node.js 22
-- pnpm
+- npm
 - Git
 
 ### Installation
@@ -53,15 +53,14 @@ docs/                  # Project documentation
 ```bash
 git clone YOUR_REPOSITORY_URL
 cd ChessStack
-pnpm install
+npm install
 ```
 
-### Accounts and game imports
+### Authentication and game review
 
-The API stores users, linked providers, game PGNs, preferences, and short-lived Lichess OAuth
-states in PostgreSQL. Start the local database with `docker compose up -d postgres`, copy
-`apps/api/.env.example` to `apps/api/.env`, set a unique `JWT_ACCESS_SECRET`, and register a
-Lichess OAuth application whose callback URL matches `LICHESS_REDIRECT_URI`. Then run:
+The API stores user accounts, PGNs, and Stockfish analysis in PostgreSQL. Start the local
+database with `docker compose up -d postgres`, copy `apps/api/.env.example` to
+`apps/api/.env`, and set a unique `JWT_ACCESS_SECRET`. Then run:
 
 ```bash
 npm run prisma:generate --workspace=@chessstack/api
@@ -70,21 +69,15 @@ npm run dev --workspace=@chessstack/api
 npm run dev --workspace=@chessstack/web
 ```
 
-Lichess supports OAuth sign-in and account linking. Chess.com does not offer a public OAuth
-sign-in flow, so ChessStack links its public profile by verifying the supplied username with
-the Chess.com public API. Imported games and account settings are saved per ChessStack user.
+The API provides email/password registration and login, cookie-backed sessions, PGN analysis
+and persistence, and authenticated game history. Registration and login attempts are rate-limited
+by IP. Chess.com and Lichess account linking and game synchronization are not part of the MVP.
 
 ## Core Features
 
-- PGN file uploads
-- PGN game viewer with an interactive board, move list, and playback controls
-- Automated Stockfish analysis
-- Move classification
-- Best move recommendations
-- Interactive chessboard
-- Game evaluation graphs
-- Game performance reports
-- Saved game analysis
+1. Stockfish analysis of submitted chess games.
+2. Email/password authentication with authenticated sessions.
+3. PGN game review with saved history, detailed analysis, retrieval, and deletion.
 
 The web PGN viewer uses [`chess.js`](https://github.com/jhlywa/chess.js), an open-source
 TypeScript chess rules and PGN library (BSD-2-Clause). The board UI is rendered by ChessStack.
@@ -96,18 +89,16 @@ TypeScript chess rules and PGN library (BSD-2-Clause). The board UI is rendered 
 - Android
 
 ## License
+
 Copyright (c) 2026 Obichukwu Awanye and Mustapha Abba. All rights reserved.
 
-<<<<<<< HEAD
-To be determined.
-=======
-This source code and all related files are confidential and proprietary. 
+This source code and all related files are confidential and proprietary.
 
-Unauthorized copying, modification, distribution, or commercial exploitation of this software, via any medium, is strictly prohibited. 
+Unauthorized copying, modification, distribution, or commercial exploitation of this software, via any medium, is strictly prohibited.
 
 Use, modification, or monetization of this code is permitted only under explicit, written authorization from the copyright holders.
 
 ## Developers
- - Obichukwu Awanye
- - Mustapha Abba 
->>>>>>> origin/main
+
+- Obichukwu Awanye
+- Mustapha Abba

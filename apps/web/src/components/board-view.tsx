@@ -1,8 +1,11 @@
 import { Chess, type Move } from 'chess.js';
 import { useMemo, useState } from 'react';
+import type { GameAnalysis } from '../types.js';
 
 interface BoardViewProps {
   pgn: string;
+  analysis: GameAnalysis | null;
+  analysisLoadError: string;
   onBack: () => void;
 }
 
@@ -38,7 +41,11 @@ function parseGame(pgn: string) {
   return { headers, moves, positions };
 }
 
-export default function BoardView({ pgn, onBack }: BoardViewProps) {
+function formatAccuracy(accuracy: number | null) {
+  return accuracy === null ? '—' : `${accuracy.toFixed(1)}%`;
+}
+
+export default function BoardView({ pgn, analysis, analysisLoadError, onBack }: BoardViewProps) {
   const parsed = useMemo(() => {
     try {
       return { game: parseGame(pgn), error: '' };
@@ -67,6 +74,7 @@ export default function BoardView({ pgn, onBack }: BoardViewProps) {
 
   const { headers, moves, positions } = parsed.game;
   const currentMove = moves[moveIndex - 1] as Move | undefined;
+  const currentAnalysisMove = analysis?.moves.find((move) => move.ply === moveIndex);
   const game = new Chess(positions[Math.min(moveIndex, positions.length - 1)]);
   const board = game.board();
   const files = isFlipped ? 'hgfedcba' : 'abcdefgh';
@@ -196,6 +204,62 @@ export default function BoardView({ pgn, onBack }: BoardViewProps) {
               })
             )}
           </div>
+          <section className="engine-analysis" aria-label="Engine analysis">
+            <div className="engine-analysis-heading">
+              <h3>Stockfish analysis</h3>
+              {analysis && <span>Depth {analysis.depth}</span>}
+            </div>
+            {analysis ? (
+              <>
+                <div className="analysis-accuracy">
+                  <div>
+                    <span>White accuracy</span>
+                    <strong>{formatAccuracy(analysis.whiteAccuracy)}</strong>
+                  </div>
+                  <div>
+                    <span>Black accuracy</span>
+                    <strong>{formatAccuracy(analysis.blackAccuracy)}</strong>
+                  </div>
+                </div>
+                {currentAnalysisMove ? (
+                  <div className="move-analysis" aria-live="polite">
+                    <p className="analysis-move-title">
+                      {currentMove?.san} · {currentAnalysisMove.classification ?? 'Analyzed'}
+                    </p>
+                    <dl>
+                      <div>
+                        <dt>Best move</dt>
+                        <dd>{currentAnalysisMove.bestMove ?? '—'}</dd>
+                      </div>
+                      <div>
+                        <dt>Centipawn loss</dt>
+                        <dd>
+                          {currentAnalysisMove.centipawnLoss === null
+                            ? '—'
+                            : `${Math.round(currentAnalysisMove.centipawnLoss)} cp`}
+                        </dd>
+                      </div>
+                    </dl>
+                    {currentAnalysisMove.principalVariation.length > 0 && (
+                      <p className="analysis-variation">
+                        Line: {currentAnalysisMove.principalVariation.slice(0, 6).join(' ')}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="analysis-empty">
+                    {moveIndex === 0
+                      ? 'Choose a move to see its evaluation.'
+                      : 'No move analysis is available at this position.'}
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="analysis-empty">
+                {analysisLoadError || 'Engine analysis is not available for this game.'}
+              </p>
+            )}
+          </section>
           <div className="move-controls" role="group" aria-label="Playback controls">
             <button
               type="button"

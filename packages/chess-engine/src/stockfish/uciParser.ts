@@ -70,7 +70,7 @@ export function parseInfoLine(line: string): EngineInfo | undefined {
   };
 }
 
-export function parseBestMove(line: string): BestMove | undefined {
+export function parseBestMove(line: string): BestMove | null | undefined {
   const tokens = line.trim().split(/\s+/);
 
   if (tokens[0] !== "bestmove" || !tokens[1]) {
@@ -78,7 +78,7 @@ export function parseBestMove(line: string): BestMove | undefined {
   }
 
   if (tokens[1] === "(none)" || tokens[1] === "0000") {
-    return undefined;
+    return null;
   }
 
   const ponderIndex = tokens.indexOf("ponder");
