@@ -13,5 +13,12 @@
   "devDependencies": {
     "prettier": "^3.9.10",
     "typescript": "^7.0.2"
+  },
+  "optionalDependencies": {
+    "@typescript/typescript-linux-x64": "7.0.2"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "effect": "3.22.1"
   }
 }

@@ -6,6 +6,8 @@ interface BoardViewProps {
   pgn: string;
   analysis: GameAnalysis | null;
   analysisLoadError: string;
+  isSaving: boolean;
+  onSaveGame: () => void;
   onBack: () => void;
 }
 
@@ -45,7 +47,14 @@ function formatAccuracy(accuracy: number | null) {
   return accuracy === null ? '—' : `${accuracy.toFixed(1)}%`;
 }
 
-export default function BoardView({ pgn, analysis, analysisLoadError, onBack }: BoardViewProps) {
+export default function BoardView({
+  pgn,
+  analysis,
+  analysisLoadError,
+  isSaving,
+  onSaveGame,
+  onBack,
+}: BoardViewProps) {
   const parsed = useMemo(() => {
     try {
       return { game: parseGame(pgn), error: '' };
@@ -99,13 +108,23 @@ export default function BoardView({ pgn, analysis, analysisLoadError, onBack }: 
             {players} <span aria-hidden="true">·</span> {result}
           </p>
         </div>
-        <button
-          type="button"
-          className="board-button board-flip-button"
-          onClick={() => setIsFlipped((flipped) => !flipped)}
-        >
-          Flip board
-        </button>
+        <div className="board-heading-actions">
+          <button
+            type="button"
+            className="pgn-button pgn-paste-button"
+            onClick={onSaveGame}
+            disabled={isSaving || Boolean(analysis?.id)}
+          >
+            {isSaving ? 'Saving…' : analysis?.id ? 'Saved to your games' : 'Save to my games'}
+          </button>
+          <button
+            type="button"
+            className="board-button board-flip-button"
+            onClick={() => setIsFlipped((flipped) => !flipped)}
+          >
+            Flip board
+          </button>
+        </div>
       </div>
 
       <div className="board-workspace">

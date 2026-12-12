@@ -9,7 +9,7 @@ export interface AnalysedMove {
 }
 
 export interface GameAnalysis {
-  id: string;
+  id?: string;
   depth: number;
   whiteAccuracy: number | null;
   blackAccuracy: number | null;
@@ -29,8 +29,31 @@ export interface GameSummary {
   >[];
 }
 
-export interface GameReview extends Omit<GameSummary, 'analyses'> {
+export interface GameReview {
+  id?: string;
+  white?: string | null;
+  black?: string | null;
+  result?: string | null;
+  playedAt?: string | null;
   pgn: string;
   analysis?: GameAnalysis;
   analyses?: GameAnalysis[];
+}
+
+export interface EngineAnalysisResult {
+  depth: number;
+  accuracy: {
+    white: { accuracy: number | null };
+    black: { accuracy: number | null };
+  };
+  totalPositionsAnalysed: number;
+  moves: {
+    ply: number;
+    color: string;
+    san: string;
+    bestMove: string;
+    centipawnLoss: number | null;
+    classification: string;
+    principalVariation: string[];
+  }[];
 }

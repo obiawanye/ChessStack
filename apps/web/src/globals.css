@@ -20,33 +20,6 @@
   text-rendering: optimizeLegibility;
 }
 
-:root[data-accent='emerald'] {
-  --accent: #059669;
-}
-
-:root[data-accent='violet'] {
-  --accent: #7c3aed;
-}
-
-:root[data-accent='rose'] {
-  --accent: #e11d48;
-}
-
-:root[data-accent='amber'] {
-  --accent: #d97706;
-}
-
-:root.dark {
-  color-scheme: dark;
-  --background: #14161b;
-  --surface: #1d2027;
-  --surface-muted: #292d36;
-  --foreground: #f2f3f5;
-  --muted: #a0a5b1;
-  --border: #343944;
-  --accent-foreground: #ffffff;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -90,70 +63,6 @@ button:focus-visible {
   margin-inline: auto;
 }
 
-.nav-menu {
-  position: relative;
-}
-
-.nav-menu-trigger {
-  display: flex;
-  min-width: 44px;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 0 10px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--foreground);
-  cursor: pointer;
-}
-
-.nav-menu-trigger:hover,
-.nav-menu-trigger[aria-expanded='true'] {
-  border-color: var(--accent);
-}
-
-.nav-menu-chevron {
-  display: inline-flex;
-  width: 14px;
-  height: 14px;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-}
-
-.nav-menu-panel {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 10px);
-  right: 0;
-  display: grid;
-  width: min(300px, calc(100vw - 32px));
-  gap: 14px;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: 0 14px 40px #0000001f;
-}
-
-.nav-menu-heading {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.nav-menu-panel .nav-appearance-controls {
-  display: grid;
-  justify-items: start;
-  gap: 14px;
-}
-
-.nav-appearance-controls .accent-control {
-  padding: 0 4px;
-}
-
 .brand {
   display: flex;
   align-items: center;
@@ -166,14 +75,10 @@ button:focus-visible {
 }
 
 .brand-mark {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: 11px;
-  background: var(--accent);
-  color: var(--accent-foreground);
-  font-size: 19px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
 }
 
 .page-content {
@@ -220,6 +125,15 @@ button:focus-visible {
 
 .home-tools .pgn-card {
   margin-top: 0;
+}
+
+.home-tools .account-card {
+  margin-top: 12px;
+}
+
+.return-to-review {
+  justify-self: center;
+  font-size: 13px;
 }
 
 .account-card {
@@ -309,8 +223,10 @@ button:focus-visible {
 }
 
 .account-secondary-text {
+  margin: 16px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .saved-games {
@@ -369,6 +285,13 @@ button:focus-visible {
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 28px;
+}
+
+.board-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
 }
 
 .board-back-button {
@@ -981,82 +904,6 @@ button:focus-visible {
   font-size: 12px;
 }
 
-.appearance-controls,
-.mode-control,
-.accent-control {
-  display: flex;
-  align-items: center;
-}
-
-.appearance-controls {
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.mode-control {
-  gap: 2px;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface-muted);
-}
-
-.mode-button {
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 12px;
-}
-
-.mode-button[aria-pressed='true'] {
-  background: var(--surface);
-  color: var(--foreground);
-  box-shadow: 0 1px 3px #00000014;
-}
-
-.accent-control {
-  gap: 9px;
-  padding: 0 4px;
-}
-
-.accent-button {
-  width: 20px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--swatch);
-  cursor: pointer;
-}
-
-.accent-button[data-accent='indigo'] {
-  --swatch: #4f46e5;
-}
-
-.accent-button[data-accent='emerald'] {
-  --swatch: #059669;
-}
-
-.accent-button[data-accent='violet'] {
-  --swatch: #7c3aed;
-}
-
-.accent-button[data-accent='rose'] {
-  --swatch: #e11d48;
-}
-
-.accent-button[data-accent='amber'] {
-  --swatch: #d97706;
-}
-
-.accent-button[aria-pressed='true'] {
-  outline: 2px solid var(--foreground);
-  outline-offset: 3px;
-}
-
 @media (max-width: 560px) {
   .app-header {
     min-height: 76px;
@@ -1086,6 +933,10 @@ button:focus-visible {
 
   .board-page-heading {
     align-items: flex-start;
+  }
+
+  .board-heading-actions {
+    justify-content: flex-start;
   }
 
   .board-workspace {

@@ -20,10 +20,11 @@ function sessionToken(cookieHeader: string | undefined) {
 }
 
 function cookieOptions() {
+  const sameSite = process.env.NODE_ENV === 'production' ? 'None' : 'Lax';
   return [
     'Path=/api/v1',
     'HttpOnly',
-    'SameSite=Lax',
+    `SameSite=${sameSite}`,
     `Max-Age=${sessionDurationSeconds}`,
     ...(process.env.NODE_ENV === 'production' ? ['Secure'] : []),
   ].join('; ');
@@ -42,9 +43,10 @@ export async function setSessionCookie(userId: string, response: Response) {
 }
 
 export function clearSessionCookie(response: Response) {
+  const sameSite = process.env.NODE_ENV === 'production' ? 'None' : 'Lax';
   response.setHeader(
     'Set-Cookie',
-    `${sessionCookie}=; Path=/api/v1; HttpOnly; SameSite=Lax; Max-Age=0${
+    `${sessionCookie}=; Path=/api/v1; HttpOnly; SameSite=${sameSite}; Max-Age=0${
       process.env.NODE_ENV === 'production' ? '; Secure' : ''
     }`,
   );

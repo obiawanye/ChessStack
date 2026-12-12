@@ -10,13 +10,18 @@ import { errorMiddleware } from './middleware/error.middleware';
 
 const app = express();
 
+app.set('trust proxy', process.env.NODE_ENV === 'production' ? 1 : false);
+
 // Security middleware
 app.use(helmet());
 
 // Cross-origin resource sharing
 app.use(
   cors({
-    origin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
+    origin: (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
     credentials: true,
   }),
 );

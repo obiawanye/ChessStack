@@ -58,7 +58,7 @@ export default function PgnInput({ onReview }: PgnInputProps) {
     }
 
     setIsSubmitting(true);
-    setStatus('Analyzing and saving your game…');
+    setStatus('Analyzing your game…');
     try {
       await onReview(trimmedPgn);
       setAcceptedPgn(trimmedPgn);
@@ -125,8 +125,10 @@ export default function PgnInput({ onReview }: PgnInputProps) {
         <div className="pgn-input">
           <div className="pgn-dialog-heading">
             <div>
-              <h2 id="pgn-title">Review PGN</h2>
-              <p>Paste or edit a game to save it and receive move-by-move Stockfish analysis.</p>
+              <h2 id="pgn-title">Analyze a game</h2>
+              <p>
+                Paste or edit a PGN to get move-by-move Stockfish analysis. Sign in only to save it.
+              </p>
             </div>
             <span className="pgn-review-badge">Review</span>
           </div>

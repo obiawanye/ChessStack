@@ -18,9 +18,10 @@ interface GamesResponse {
 
 interface AccountPanelProps {
   onOpenGame: (game: GameReview) => void;
+  onSessionChange: (authenticated: boolean) => void;
 }
 
-export default function AccountPanel({ onOpenGame }: AccountPanelProps) {
+export default function AccountPanel({ onOpenGame, onSessionChange }: AccountPanelProps) {
   const [user, setUser] = useState<User | null>(null);
   const [games, setGames] = useState<GameSummary[]>([]);
   const [isRegistering, setIsRegistering] = useState(false);
@@ -34,10 +35,14 @@ export default function AccountPanel({ onOpenGame }: AccountPanelProps) {
     let active = true;
     apiRequest<AccountResponse>('/auth/me')
       .then(({ user: currentUser }) => {
-        if (active) setUser(currentUser);
+        if (active) {
+          setUser(currentUser);
+          onSessionChange(true);
+        }
       })
       .catch((cause: unknown) => {
         if (!active) return;
+        onSessionChange(false);
         if (cause instanceof Error && cause.message !== 'Sign in to continue.') {
           setError(cause.message);
         }
@@ -78,6 +83,7 @@ export default function AccountPanel({ onOpenGame }: AccountPanelProps) {
         },
       );
       setUser(signedInUser);
+      onSessionChange(true);
       setPassword('');
       setStatus(isRegistering ? 'Your account is ready.' : 'You are signed in.');
     } catch (cause) {
@@ -93,6 +99,7 @@ export default function AccountPanel({ onOpenGame }: AccountPanelProps) {
     try {
       await apiRequest<void>('/auth/logout', { method: 'POST' });
       setUser(null);
+      onSessionChange(false);
       setGames([]);
       setStatus('You are signed out.');
     } catch (cause) {
@@ -137,9 +144,7 @@ export default function AccountPanel({ onOpenGame }: AccountPanelProps) {
         <div>
           <p className="eyebrow">Your chess library</p>
           <h2>
-            {user
-              ? `Welcome${user.displayName ? `, ${user.displayName}` : ''}`
-              : 'Sign in to save your games'}
+            {user ? `Welcome${user.displayName ? `, ${user.displayName}` : ''}` : 'Save your games'}
           </h2>
         </div>
         {user && (
@@ -150,46 +155,52 @@ export default function AccountPanel({ onOpenGame }: AccountPanelProps) {
       </div>
 
       {!user ? (
-        <form className="account-form account-form-single" onSubmit={submitCredentials}>
-          <label>
-            Email
-            <input
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.currentTarget.value)}
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              autoComplete={isRegistering ? 'new-password' : 'current-password'}
-              minLength={10}
-              maxLength={128}
-              required
-              value={password}
-              onChange={(event) => setPassword(event.currentTarget.value)}
-            />
-          </label>
-          <button type="submit" className="pgn-button pgn-paste-button" disabled={isBusy}>
-            {isBusy ? 'Please wait…' : isRegistering ? 'Create account' : 'Sign in'}
-          </button>
-          <button
-            type="button"
-            className="account-text-button"
-            onClick={() => {
-              setIsRegistering((registering) => !registering);
-              setError('');
-              setStatus('');
-            }}
-          >
-            {isRegistering
-              ? 'Already have an account? Sign in'
-              : 'New to ChessStack? Create an account'}
-          </button>
-        </form>
+        <>
+          <p className="account-secondary-text">
+            Game analysis is free. Sign in or create an account to save reviews and revisit them
+            later.
+          </p>
+          <form className="account-form account-form-single" onSubmit={submitCredentials}>
+            <label>
+              Email
+              <input
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.currentTarget.value)}
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                autoComplete={isRegistering ? 'new-password' : 'current-password'}
+                minLength={10}
+                maxLength={128}
+                required
+                value={password}
+                onChange={(event) => setPassword(event.currentTarget.value)}
+              />
+            </label>
+            <button type="submit" className="pgn-button pgn-paste-button" disabled={isBusy}>
+              {isBusy ? 'Please wait…' : isRegistering ? 'Create account' : 'Sign in'}
+            </button>
+            <button
+              type="button"
+              className="account-text-button"
+              onClick={() => {
+                setIsRegistering((registering) => !registering);
+                setError('');
+                setStatus('');
+              }}
+            >
+              {isRegistering
+                ? 'Already have an account? Sign in'
+                : 'New to ChessStack? Create an account'}
+            </button>
+          </form>
+        </>
       ) : (
         <div className="account-dashboard">
           <section className="saved-games" aria-label="Saved games">

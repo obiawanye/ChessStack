@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "tsx --test src/middleware/auth-rate-limit.middleware.test.ts src/services/game-metadata.test.ts src/validators/analysis.schema.test.ts",
     "prisma:generate": "prisma generate --config prisma7.config.ts",
-    "prisma:migrate": "prisma migrate dev --config prisma7.config.ts"
+    "prisma:migrate": "prisma migrate dev --config prisma7.config.ts",
+    "prisma:migrate:deploy": "prisma migrate deploy --config prisma7.config.ts"
   },
   "dependencies": {
     "@chessstack/chess-engine": "*",
@@ -26,6 +27,7 @@
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
+    "prisma": "^7.10.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -33,7 +35,6 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
-    "prisma": "^7.10.1",
     "tsx": "^4.23.15"
   }
 }

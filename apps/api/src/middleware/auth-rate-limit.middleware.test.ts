@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import express from 'express';
-import { loginRateLimit, registrationRateLimit } from './auth-rate-limit.middleware';
+import {
+  analysisRateLimit,
+  loginRateLimit,
+  registrationRateLimit,
+} from './auth-rate-limit.middleware';
 
 async function checkLimit(
   middleware: typeof loginRateLimit,
@@ -51,4 +55,8 @@ test('limits registration requests by IP', async () => {
 
 test('limits login requests by IP', async () => {
   await checkLimit(loginRateLimit, 10, 'Too many login attempts. Please try again later.');
+});
+
+test('limits public analysis requests by IP', async () => {
+  await checkLimit(analysisRateLimit, 10, 'Too many analysis requests. Please try again later.');
 });
